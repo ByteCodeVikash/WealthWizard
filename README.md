@@ -1,91 +1,317 @@
 # AI-Powered Personal Finance Tracker
 
-A smart, AI-driven platform for modern personal finance management — combining voice input, receipt scanning, machine learning, and predictive analytics to help users take control of their financial future.
+A smart web application that helps you manage your money using Artificial Intelligence.
+Track your income and expenses, get budget suggestions, split bills with friends, scan receipts, log transactions using your voice, and receive bill reminders — all in one place.
 
 ---
 
-## Abstract
+## Table of Contents
 
-This platform uses **Tesseract OCR** for extracting transaction data from receipts, **FinBERT / Stanza NLP** for intelligent expense categorisation, and supports **voice-based transaction logging** via the **Web Speech API**. For smarter budgeting and forecasting it integrates **Linear Regression**, **Prophet**, and **LSTM models**. Key modules include **Group Expense Management** for shared finances, **Celery-based Reminders** to notify users about bills, and a **Razorpay** subscription system.
+1. [Project Overview](#1-project-overview)
+2. [Tech Stack](#2-tech-stack)
+3. [Prerequisites](#3-prerequisites)
+4. [Installation Guide — Windows](#4-installation-guide--windows)
+5. [Installation Guide — Linux (Ubuntu / Kali)](#5-installation-guide--linux-ubuntukali)
+6. [Environment Variables (.env)](#6-environment-variables-env)
+7. [Running the Project](#7-running-the-project)
+8. [Common Errors and Fixes](#8-common-errors-and-fixes)
+9. [Optional Setup — PostgreSQL](#9-optional-setup--postgresql)
+10. [Optional Setup — Redis & Celery](#10-optional-setup--redis--celery)
+11. [Project Notes](#11-project-notes)
 
 ---
 
-## Key Features
+## 1. Project Overview
+
+**AI-Powered Personal Finance Tracker** is a full-stack web application built as a Final Year Project. It helps users manage their personal finances intelligently.
+
+### What It Does
 
 | Feature | Description |
 |---|---|
-| Receipt Scanning | Extract transaction data using Tesseract OCR |
-| Voice Logging | Add expenses using voice input + Stanza NLP |
-| Smart Categorisation | ML model (Naive Bayes + TF-IDF) classifies expenses |
-| Forecasting | Linear Regression + Prophet for spending trends |
-| AI Budgeting | Auto-adjusts budget limits based on actual spending |
-| Group Expenses | Track and split shared spending with settlements |
-| Bill Reminders | Celery scheduled reminders (daily at 9 AM) |
-| Dashboard | Spending charts, forecasts, and savings goals |
-| Premium Subscription | Razorpay monthly/yearly subscription |
-| Admin Panel | User/transaction/payment/notification management |
-| JWT Auth | Secure token-based REST API |
+| Transaction Tracking | Add, view, filter, and export your income and expenses |
+| Voice Logging | Say "I spent 500 on food" and the app saves it automatically |
+| Receipt Scanning | Upload a photo of a receipt and the app reads the amount |
+| Smart Categorisation | AI automatically puts your transactions in the right category |
+| Budget Management | Set monthly spending limits; AI suggests adjustments |
+| Spending Forecasts | Predicts your future spending based on past behaviour |
+| Savings Goals | Set a savings target with a deadline and track your progress |
+| Group Expenses | Split bills equally with friends and track who owes what |
+| Bill Reminders | Get reminded before recurring bills are due |
+| Premium Subscription | Razorpay-powered monthly/yearly subscription plan |
+| Admin Panel | Manage users, transactions, payments, and send notifications |
 
 ---
 
-## Tech Stack
+## 2. Tech Stack
 
-| Layer | Technologies |
+| Layer | Technology |
 |---|---|
-| Frontend | HTML5, Tailwind CSS v4, JavaScript, Web Speech API |
-| Backend | Python 3.10+, Django 5.1, Django REST Framework |
-| Database | SQLite (default) / PostgreSQL (production) |
-| Authentication | JWT (SimpleJWT) + Django Sessions |
-| Task Queue | Celery 5.4 + Redis (optional — falls back gracefully) |
-| ML / AI | Scikit-learn, Stanza, PyTorch, Transformers (FinBERT) |
+| Backend | Python, Django 5.1, Django REST Framework |
+| Frontend | HTML5, Tailwind CSS, JavaScript |
+| Database | SQLite (default) or PostgreSQL (optional) |
+| Authentication | JWT Tokens (SimpleJWT) + Django Sessions |
+| Task Queue | Celery + Redis (optional — works without it) |
+| AI / ML | Scikit-learn, Stanza NLP, PyTorch, Transformers (FinBERT) |
 | Payments | Razorpay |
-| OCR | Tesseract + pytesseract |
+| OCR | Tesseract (for receipt scanning) |
+| Voice Input | Web Speech API + Stanza |
 
 ---
 
-## Project Structure
+## 3. Prerequisites
 
-```
-Final-Year-Project/
-├── backend/                  # Django project config (settings, urls, wsgi)
-├── users/                    # Custom User model, Profile, FinancialData
-├── transactions/             # Transaction/Budget models, voice NLP, ML categoriser
-├── payments/                 # Payment, Subscription, RecurringPayment + Razorpay
-├── group_expenses/           # Group, Member, Expense, Settlement
-├── insights/                 # BudgetInsight, SavingsGoal, ML prediction
-├── analytics/                # ActivityLog, admin statistics
-├── notifications/            # Notification model (user + broadcast)
-├── admin_dashboard/          # Admin panel views + HTML templates
-├── frontend/                 # User-facing views + HTML templates
-├── celery_app.py             # Celery app + beat schedule
-├── categorizer_train.py      # Script to train the Naive Bayes ML model
-├── transaction_classifier.pkl  # Pre-trained ML classifier
-├── transaction_vectorizer.pkl  # Pre-trained TF-IDF vectorizer
-├── transactions_dataset.csv  # Training data
-├── requirements.txt          # Python dependencies
-├── .env.example              # Environment variable template
-├── .env                      # Your local config (git-ignored)
-└── manage.py
-```
+Before you start, make sure you have the following installed:
 
----
+### Required
 
-## Setup Instructions
-
-### Prerequisites
-
-| Tool | Version | Notes |
+| Tool | Recommended Version | Why It's Needed |
 |---|---|---|
-| Python | 3.10 – 3.12 | 3.12 recommended |
-| pip | latest | `pip install --upgrade pip` |
-| Git | any | for cloning |
-| Tesseract OCR | 5.x | Optional (for receipt scanning) |
-| Redis | 7.x | Optional (for background tasks) |
-| PostgreSQL | 14+ | Optional (SQLite used by default) |
+| Python | **3.10 or 3.11** | Runs the Django backend |
+| pip | Latest | Installs Python packages |
+| Git | Any | To download the project |
+
+### Optional (Project Works Without These)
+
+| Tool | Why It's Needed |
+|---|---|
+| PostgreSQL 14+ | Production-grade database (SQLite is used by default) |
+| Redis 7+ | Background tasks and bill reminder scheduling |
+| Tesseract OCR 5+ | Receipt scanning feature |
+
+> **Tip for beginners:** Start with just Python and pip. You do NOT need PostgreSQL, Redis, or Tesseract to run the project for the first time.
 
 ---
 
-### 1 — Clone the repository
+## 4. Installation Guide — Windows
+
+Follow every step carefully. Commands are written so you can copy and paste them directly.
+
+---
+
+### Step 1 — Install Python
+
+1. Open your browser and go to: **https://www.python.org/downloads/**
+2. Click the yellow **"Download Python 3.11.x"** button
+3. Run the downloaded installer (e.g., `python-3.11.9-amd64.exe`)
+4. **IMPORTANT:** On the first screen of the installer, tick the checkbox that says **"Add Python to PATH"** before clicking Install Now
+
+   ![Add to PATH checkbox](https://docs.python.org/3/_images/win_installer.png)
+
+5. Click **"Install Now"** and wait for it to finish
+6. Click **"Close"**
+
+**Verify the installation** — open Command Prompt and type:
+
+```cmd
+python --version
+```
+
+You should see something like:
+
+```
+Python 3.11.9
+```
+
+If you see an error, restart your computer and try again.
+
+---
+
+### Step 2 — Install Git
+
+1. Go to **https://git-scm.com/download/win**
+2. Download the installer and run it
+3. Click **Next** on every screen (default options are fine)
+4. Click **Finish**
+
+**Verify:**
+```cmd
+git --version
+```
+
+---
+
+### Step 3 — Open Command Prompt
+
+Press `Windows + R`, type `cmd`, and press **Enter**.
+
+Or search for **"Command Prompt"** in the Start Menu and open it.
+
+> **Tip:** You can also use **PowerShell** — all commands in this guide work in both.
+
+---
+
+### Step 4 — Download the Project
+
+```cmd
+git clone https://github.com/ByteCodeVikash/Final-Year-Project.git
+```
+
+Then move into the project folder:
+
+```cmd
+cd Final-Year-Project
+```
+
+---
+
+### Step 5 — Create a Virtual Environment
+
+A virtual environment keeps the project's packages separate from the rest of your computer. Think of it as a clean, isolated workspace just for this project.
+
+```cmd
+python -m venv venv
+```
+
+This creates a folder called `venv` inside the project.
+
+---
+
+### Step 6 — Activate the Virtual Environment
+
+```cmd
+venv\Scripts\activate
+```
+
+After running this, you will see `(venv)` at the start of your command prompt line, like this:
+
+```
+(venv) C:\Users\YourName\Final-Year-Project>
+```
+
+> **PowerShell users — if you get a "running scripts is disabled" error:**
+> Run this command once to fix it:
+> ```powershell
+> Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+> ```
+> Then run `venv\Scripts\Activate.ps1` again.
+
+> **Remember:** Every time you open a new Command Prompt window, you must activate the virtual environment again before running any Django commands.
+
+---
+
+### Step 7 — Upgrade pip
+
+```cmd
+python -m pip install --upgrade pip
+```
+
+---
+
+### Step 8 — Install Project Dependencies
+
+```cmd
+pip install -r requirements.txt
+```
+
+This will take a few minutes as it downloads all the required packages. You will see a lot of text scrolling — this is normal.
+
+> **Slow internet or install errors?** Use this shorter command to install only the essential packages needed to run the project:
+> ```cmd
+> pip install Django djangorestframework djangorestframework_simplejwt django-cors-headers django-extensions django-celery-beat django-filter celery redis razorpay python-decouple Pillow scikit-learn pandas numpy stanza nltk joblib requests reportlab psycopg2-binary
+> ```
+
+---
+
+### Step 9 — Create the .env File
+
+The `.env` file stores your project's secret settings. We have provided a ready-made template called `.env.example`.
+
+Copy it to create your own `.env`:
+
+```cmd
+copy .env.example .env
+```
+
+You do NOT need to change anything for the basic local setup — the default settings work as-is.
+
+> **Want to see what's inside?** Open it with Notepad:
+> ```cmd
+> notepad .env
+> ```
+
+---
+
+### Step 10 — Run Database Migrations
+
+This creates all the necessary database tables:
+
+```cmd
+python manage.py makemigrations
+python manage.py migrate
+```
+
+You will see a list of items being applied, each ending with `OK`. If you see any errors here, check the [Common Errors](#8-common-errors-and-fixes) section.
+
+---
+
+### Step 11 — Create an Admin Account
+
+Run this single command to create your login account:
+
+```cmd
+python manage.py shell -c "from users.models import User; User.objects.create_superuser(username='admin', email='admin@admin.com', password='admin123', phone_no='9999999999') if not User.objects.filter(email='admin@admin.com').exists() else print('Admin already exists')"
+```
+
+This creates:
+- **Email:** `admin@admin.com`
+- **Password:** `admin123`
+
+> To set your own email and password instead, run:
+> ```cmd
+> python manage.py createsuperuser
+> ```
+> It will ask you to type an email and password interactively.
+
+---
+
+### Step 12 — Run the Server
+
+```cmd
+python manage.py runserver
+```
+
+You should see this output:
+
+```
+Watching for file changes with StatReloader
+Performing system checks...
+
+System check identified no issues (0 silenced).
+Django version 5.1.6, using settings 'backend.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+```
+
+Open your browser and go to **http://127.0.0.1:8000/**
+
+The page will automatically redirect you to the login page. Log in with `admin@admin.com` and `admin123`.
+
+To stop the server, press `Ctrl + C` in the Command Prompt.
+
+---
+
+## 5. Installation Guide — Linux (Ubuntu/Kali)
+
+---
+
+### Step 1 — Install Python and Git
+
+```bash
+sudo apt update
+sudo apt install python3.11 python3.11-venv python3-pip git -y
+```
+
+Verify:
+
+```bash
+python3.11 --version
+git --version
+```
+
+---
+
+### Step 2 — Download the Project
 
 ```bash
 git clone https://github.com/ByteCodeVikash/Final-Year-Project.git
@@ -94,90 +320,51 @@ cd Final-Year-Project
 
 ---
 
-### 2 — Create and activate a virtual environment
+### Step 3 — Create and Activate Virtual Environment
 
-**Linux / macOS**
 ```bash
-python3 -m venv venv
+python3.11 -m venv venv
 source venv/bin/activate
 ```
 
-**Windows (PowerShell)**
-```powershell
-python -m venv venv
-venv\Scripts\Activate.ps1
-```
+You should see `(venv)` at the start of your terminal prompt.
 
-**Windows (Command Prompt)**
-```cmd
-python -m venv venv
-venv\Scripts\activate.bat
+> Every time you open a new terminal, run `source venv/bin/activate` before any Django commands.
+
+---
+
+### Step 4 — Upgrade pip
+
+```bash
+pip install --upgrade pip
 ```
 
 ---
 
-### 3 — Install dependencies
+### Step 5 — Install Dependencies
 
 ```bash
-pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-> **Note — large packages:** `prophet`, `torch`, and `transformers` are heavy.
-> For a quick local run you can skip them and install only the core packages:
+> For a quick install (core packages only):
 > ```bash
-> pip install Django djangorestframework djangorestframework_simplejwt \
->     django-cors-headers django-extensions django-celery-beat celery \
->     redis razorpay python-decouple Pillow scikit-learn pandas numpy \
->     stanza nltk joblib requests reportlab psycopg2-binary
+> pip install Django djangorestframework djangorestframework_simplejwt django-cors-headers django-extensions django-celery-beat django-filter celery redis razorpay python-decouple Pillow scikit-learn pandas numpy stanza nltk joblib requests reportlab psycopg2-binary
 > ```
 
 ---
 
-### 4 — Configure environment variables
+### Step 6 — Create .env File
 
 ```bash
-cp .env.example .env    # Linux / macOS
-copy .env.example .env  # Windows
+cp .env.example .env
 ```
 
-Open `.env` and update the values. The defaults work for SQLite without Redis:
-
-```ini
-SECRET_KEY=change-this-to-something-random
-DEBUG=True
-ALLOWED_HOSTS=localhost,127.0.0.1
-
-# Use SQLite (no database server needed)
-DB_ENGINE=sqlite
-
-# Leave blank to run Celery tasks synchronously (no Redis needed)
-REDIS_URL=
-```
-
-#### Using PostgreSQL instead of SQLite
-
-```ini
-DB_ENGINE=postgresql
-DB_NAME=finance_tracker
-DB_USER=postgres
-DB_PASSWORD=your_password
-DB_HOST=localhost
-DB_PORT=5432
-```
-
-Then create the database:
-```bash
-# Linux / macOS
-psql -U postgres -c "CREATE DATABASE finance_tracker;"
-
-# Windows (in psql shell)
-CREATE DATABASE finance_tracker;
-```
+No changes needed for the default SQLite setup.
 
 ---
 
-### 5 — Run database migrations
+### Step 7 — Run Migrations
 
 ```bash
 python manage.py makemigrations
@@ -186,162 +373,461 @@ python manage.py migrate
 
 ---
 
-### 6 — Create a superuser (admin access)
+### Step 8 — Create Admin Account
 
 ```bash
-python manage.py createsuperuser
+python manage.py shell -c "
+from users.models import User
+if not User.objects.filter(email='admin@admin.com').exists():
+    User.objects.create_superuser(username='admin', email='admin@admin.com', password='admin123', phone_no='9999999999')
+    print('Admin created: admin@admin.com / admin123')
+else:
+    print('Admin already exists')
+"
 ```
 
 ---
 
-### 7 — Train the ML categorisation model (first time only)
-
-The pre-trained `.pkl` files are already included. To retrain with fresh data:
-
-```bash
-python categorizer_train.py
-```
-
----
-
-### 8 — Download Stanza language model (first time only)
-
-```bash
-python -c "import stanza; stanza.download('en', processors='tokenize,ner')"
-```
-
----
-
-### 9 — Start the development server
+### Step 9 — Run the Server
 
 ```bash
 python manage.py runserver
 ```
 
-Open your browser at: **http://127.0.0.1:8000**
-
-- Admin panel: http://127.0.0.1:8000/admin-panel/login/
-- Django admin: http://127.0.0.1:8000/django-admin/
-- REST API base: http://127.0.0.1:8000/api/
+Open **http://127.0.0.1:8000/** in your browser.
 
 ---
 
-### 10 — (Optional) Start Redis and Celery
+## 6. Environment Variables (.env)
 
-Only needed for background task scheduling (bill reminders etc.).
+The `.env` file contains your project's configuration. **Never share this file or commit it to Git.**
 
-**Start Redis:**
-```bash
-# Linux / macOS
-redis-server
+Here is what each variable means:
 
-# Windows — use WSL or the Redis Windows port:
-# https://github.com/tporadowski/redis/releases
-redis-server.exe
+```ini
+# A long random string used to secure your app.
+# Change this before putting the app on a live server.
+SECRET_KEY=django-insecure-dev-key-please-change-before-deploying-abc123
+
+# Set to False when deploying to a live server
+DEBUG=True
+
+# Comma-separated list of allowed hostnames (no spaces)
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+# -------------------------------------------------------
+# DATABASE
+# Use "sqlite" for local development — no setup needed.
+# Use "postgresql" for a real database server.
+# -------------------------------------------------------
+DB_ENGINE=sqlite
+
+# These are only used when DB_ENGINE=postgresql
+DB_NAME=finance_tracker
+DB_USER=postgres
+DB_PASSWORD=your_db_password
+DB_HOST=localhost
+DB_PORT=5432
+
+# -------------------------------------------------------
+# REDIS / CELERY
+# Leave empty to run without Redis (tasks run immediately).
+# Set to redis://localhost:6379/0 when Redis is running.
+# -------------------------------------------------------
+REDIS_URL=
+
+# -------------------------------------------------------
+# RAZORPAY PAYMENTS
+# Use test keys during development (they start with rzp_test_)
+# -------------------------------------------------------
+RAZORPAY_KEY_ID=rzp_test_RcJak5fcO3zfR9
+RAZORPAY_KEY_SECRET=ul8MqhYAbfpeikySEmq7vr6B
+
+# Email address shown as sender
+DEFAULT_FROM_EMAIL=financetracker@gmail.com
+
+# Allow all websites to call the REST API
+CORS_ALLOW_ALL_ORIGINS=True
 ```
 
-**Update `.env`:**
+> **Beginner tip:** The default values work for local development. You only need to change things when setting up PostgreSQL, real Razorpay keys, or deploying to a server.
+
+---
+
+## 7. Running the Project
+
+After the one-time setup is done, use these commands every time you want to start the project:
+
+### Windows
+
+```cmd
+cd Final-Year-Project
+venv\Scripts\activate
+python manage.py runserver
+```
+
+### Linux
+
+```bash
+cd Final-Year-Project
+source venv/bin/activate
+python manage.py runserver
+```
+
+---
+
+### Pages You Can Visit
+
+Once the server is running, open these URLs in your browser:
+
+| Page | URL | Notes |
+|---|---|---|
+| Home | http://127.0.0.1:8000/ | Redirects to login automatically |
+| Admin Login | http://127.0.0.1:8000/admin-panel/login/ | Main application login page |
+| Django Admin | http://127.0.0.1:8000/django-admin/ | Database management panel |
+| REST API Root | http://127.0.0.1:8000/api/ | Use with Postman or frontend |
+
+### Default Login Credentials
+
+| Field | Value |
+|---|---|
+| Email | `admin@admin.com` |
+| Password | `admin123` |
+
+---
+
+## 8. Common Errors and Fixes
+
+---
+
+### `ModuleNotFoundError: No module named 'decouple'`
+
+**Cause:** The `python-decouple` package is missing.
+
+```bash
+pip install python-decouple
+```
+
+---
+
+### `ModuleNotFoundError: No module named 'django'` (or any other module)
+
+**Cause:** The virtual environment is not activated.
+
+**Windows:**
+```cmd
+venv\Scripts\activate
+```
+
+**Linux:**
+```bash
+source venv/bin/activate
+```
+
+Check that you see `(venv)` in your terminal, then try again.
+
+---
+
+### Stanza download is very slow or fails
+
+**Cause:** Stanza downloads a ~200 MB language model on first use.
+
+**Fix:** Run this manually with a stable internet connection:
+
+```bash
+python -c "import stanza; stanza.download('en', processors='tokenize,ner')"
+```
+
+If it still fails, don't worry — the voice input feature will fall back to simple keyword matching automatically. The rest of the app works fine.
+
+---
+
+### `redis.exceptions.ConnectionError` or `Connection refused on port 6379`
+
+**Cause:** Redis is not installed or not running.
+
+**Fix:** Open your `.env` file and make sure the Redis line is blank:
+
+```ini
+REDIS_URL=
+```
+
+When this is empty, the app runs background tasks without Redis. All features still work.
+
+---
+
+### `Error: That port is already in use` or `Address already in use`
+
+**Cause:** Port 8000 is occupied by another process.
+
+**Fix — Run on a different port:**
+```bash
+python manage.py runserver 8080
+```
+
+Then visit **http://127.0.0.1:8080/**
+
+**Fix — Free up port 8000:**
+
+Windows:
+```cmd
+netstat -ano | findstr :8000
+```
+Look for the PID number in the last column, then:
+```cmd
+taskkill /PID 12345 /F
+```
+(Replace `12345` with the actual PID)
+
+Linux:
+```bash
+fuser -k 8000/tcp
+```
+
+---
+
+### `django.db.utils.OperationalError: no such table`
+
+**Cause:** Migrations have not been run.
+
+```bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+---
+
+### `FATAL: password authentication failed for user "postgres"`
+
+**Cause:** `DB_ENGINE=postgresql` is set in `.env` but PostgreSQL is not configured.
+
+**Fix:** Switch back to SQLite — open `.env` and set:
+
+```ini
+DB_ENGINE=sqlite
+```
+
+---
+
+### `PyAudio` fails to install on Windows
+
+**Cause:** PyAudio requires a C compiler on Windows.
+
+**Fix:** Download a pre-built wheel from:
+**https://www.lfd.uci.edu/~gohlke/pythonlibs/#pyaudio**
+
+For Python 3.11 on 64-bit Windows, download `PyAudio-0.2.14-cp311-cp311-win_amd64.whl`, then:
+
+```cmd
+pip install PyAudio-0.2.14-cp311-cp311-win_amd64.whl
+```
+
+---
+
+### `prophet` or `pystan` fails to install
+
+**Fix:** Try installing prophet separately:
+```bash
+pip install prophet
+```
+
+If it still fails, you can skip it — the app uses Linear Regression as a fallback for spending forecasts.
+
+---
+
+### `python manage.py createsuperuser` says "not running in a TTY"
+
+**Cause:** This happens in some terminals that do not support interactive input.
+
+**Fix:** Use the shell command instead:
+```bash
+python manage.py shell -c "from users.models import User; User.objects.create_superuser(username='admin', email='admin@admin.com', password='admin123', phone_no='9999999999') if not User.objects.filter(email='admin@admin.com').exists() else None"
+```
+
+---
+
+## 9. Optional Setup — PostgreSQL
+
+By default the project uses **SQLite**, which is a simple file stored in the project folder (`db.sqlite3`). You only need PostgreSQL for production use.
+
+### Install PostgreSQL
+
+**Windows:**
+1. Download the installer from **https://www.postgresql.org/download/windows/**
+2. Run it and follow the steps (remember the password you set for the `postgres` user)
+3. PostgreSQL will be installed as a Windows service and start automatically
+
+**Linux:**
+```bash
+sudo apt install postgresql postgresql-contrib -y
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
+```
+
+### Create the Database
+
+**Windows** — Open **pgAdmin** (installed with PostgreSQL), connect, and run:
+```sql
+CREATE DATABASE finance_tracker;
+```
+
+**Linux:**
+```bash
+sudo -u postgres psql -c "CREATE DATABASE finance_tracker;"
+```
+
+### Update .env
+
+```ini
+DB_ENGINE=postgresql
+DB_NAME=finance_tracker
+DB_USER=postgres
+DB_PASSWORD=your_password_here
+DB_HOST=localhost
+DB_PORT=5432
+```
+
+### Run Migrations
+
+```bash
+python manage.py migrate
+```
+
+---
+
+## 10. Optional Setup — Redis & Celery
+
+Redis enables background task processing, which is used for bill reminder notifications. Without Redis, reminders still work — they just run immediately instead of being scheduled.
+
+### Install Redis
+
+**Windows:**
+1. Download the Windows port from: **https://github.com/tporadowski/redis/releases**
+2. Download `Redis-x64-x.x.xxx.msi` and run the installer
+3. Redis will start automatically as a Windows service
+
+Verify:
+```cmd
+redis-cli ping
+```
+Expected output: `PONG`
+
+**Linux:**
+```bash
+sudo apt install redis-server -y
+sudo systemctl start redis
+redis-cli ping
+```
+
+### Update .env
+
 ```ini
 REDIS_URL=redis://localhost:6379/0
 ```
 
-**Start Celery worker:**
-```bash
-# Linux / macOS
-celery -A celery_app worker --loglevel=info
+### Start Celery Worker
 
-# Windows (use --pool=solo to avoid multiprocessing issues)
+Open a **new terminal window** (keep the Django server running in the first), activate the virtual environment, then:
+
+**Windows:**
+```cmd
+venv\Scripts\activate
 celery -A celery_app worker --loglevel=info --pool=solo
 ```
 
-**Start Celery Beat (scheduled tasks):**
+> The `--pool=solo` flag is **required on Windows** to avoid multiprocessing errors.
+
+**Linux:**
 ```bash
+source venv/bin/activate
+celery -A celery_app worker --loglevel=info
+```
+
+### Start Celery Beat (for scheduled reminders)
+
+Open a **third terminal window**:
+
+**Windows:**
+```cmd
+venv\Scripts\activate
+celery -A celery_app beat --loglevel=info
+```
+
+**Linux:**
+```bash
+source venv/bin/activate
 celery -A celery_app beat --loglevel=info
 ```
 
 ---
 
-## API Endpoints (summary)
+## 11. Project Notes
 
-| Method | URL | Description |
-|---|---|---|
-| POST | `/api/token/` | Obtain JWT access + refresh tokens |
-| POST | `/api/token/refresh/` | Refresh access token |
-| POST | `/api/users/signup/` | Register new user |
-| POST | `/api/users/login/` | Login (returns JWT) |
-| GET/PUT | `/api/users/profile/` | Get / update profile |
-| GET | `/api/transactions/` | List transactions (paginated) |
-| POST | `/api/transactions/` | Create transaction |
-| POST | `/api/transactions/process-voice-entry/` | Voice → transaction |
-| GET | `/api/transactions/budget/` | List budgets |
-| GET | `/api/transactions/upcoming-bills/` | Upcoming recurring payments |
-| GET | `/api/transactions/export-csv/` | Export transactions as CSV |
-| GET | `/api/insights/ai-insights/` | AI budget insights |
-| GET | `/api/insights/savings-projections/` | Monthly savings forecast |
-| GET | `/api/group-expenses/api/groups/` | List groups |
-| GET | `/api/payments/recurring-payments/` | List recurring payments |
-| GET | `/api/analytics/user-stats/` | Admin user statistics |
-
----
-
-## Tesseract OCR Setup
-
-Receipt scanning requires Tesseract to be installed on your system.
-
-**Linux:**
-```bash
-sudo apt-get install tesseract-ocr
-```
-
-**macOS:**
-```bash
-brew install tesseract
-```
-
-**Windows:**
-Download the installer from: https://github.com/UB-Mannheim/tesseract/wiki
-Add Tesseract to your PATH, e.g.:
-```
-C:\Program Files\Tesseract-OCR
-```
-Then in your code or `.env`:
-```python
-# If needed, set the path explicitly in your receipt-scanning view:
-import pytesseract
-pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-```
-
----
-
-## Common Issues
-
-| Problem | Solution |
+| Topic | Details |
 |---|---|
-| `ModuleNotFoundError: decouple` | `pip install python-decouple` |
-| `stanza.download` hangs | Check internet connection; models are ~200 MB |
-| `redis.exceptions.ConnectionError` | Leave `REDIS_URL=` blank in `.env` to use in-memory mode |
-| `psycopg2` install fails on Windows | Use `psycopg2-binary` (already in requirements) |
-| `PyAudio` install fails | Linux: `sudo apt-get install portaudio19-dev` first; Windows: install from wheel at https://www.lfd.uci.edu/~gohlke/pythonlibs/#pyaudio |
-| `prophet` install fails | Try `pip install prophet` separately after installing `pystan` |
-| Port 8000 already in use | `python manage.py runserver 8080` |
+| Default database | SQLite — a file called `db.sqlite3` in the project folder |
+| Redis / Celery | Optional — tasks run synchronously without Redis |
+| Stanza NLP | Downloads ~200 MB language model on first voice input use |
+| ML models | Pre-trained `.pkl` files are included — no training needed to start |
+| Tailwind CSS | Loaded via CDN — no `npm install` required |
+| `.env` file | Git-ignored — never commit it; use `.env.example` as the template |
+
+### Project Folder Structure
+
+```
+Final-Year-Project/
+├── backend/            → Django settings, main URL config
+├── users/              → User accounts, profiles, financial data
+├── transactions/       → Transactions, budgets, voice NLP, ML
+├── payments/           → Razorpay, subscriptions, recurring bills
+├── group_expenses/     → Split bills, group management, settlements
+├── insights/           → AI budget suggestions, savings goals
+├── analytics/          → Admin statistics, activity logs
+├── notifications/      → User and broadcast notifications
+├── admin_dashboard/    → Admin panel (HTML + views)
+├── frontend/           → User-facing pages (HTML + views)
+├── celery_app.py       → Background task scheduler setup
+├── categorizer_train.py→ Script to retrain the ML model
+├── manage.py           → Django command runner
+├── requirements.txt    → All Python dependencies
+├── .env                → Your local secrets (DO NOT commit)
+└── .env.example        → Template — copy this to create .env
+```
 
 ---
 
-## Deployment Notes
+## Quick Start Cheatsheet
 
-Before deploying to production:
+```bash
+# 1. Clone the project
+git clone https://github.com/ByteCodeVikash/Final-Year-Project.git
+cd Final-Year-Project
 
-1. Set `DEBUG=False` in `.env`
-2. Set a strong, unique `SECRET_KEY`
-3. Set `ALLOWED_HOSTS=yourdomain.com`
-4. Switch to PostgreSQL (`DB_ENGINE=postgresql`)
-5. Set `CORS_ALLOW_ALL_ORIGINS=False` and configure `CORS_ALLOWED_ORIGINS`
-6. Run `python manage.py collectstatic`
-7. Use a production WSGI server (Gunicorn / uWSGI)
+# 2. Create and activate virtual environment
+python -m venv venv
+source venv/bin/activate      # Linux / macOS
+venv\Scripts\activate         # Windows
+
+# 3. Install packages
+pip install -r requirements.txt
+
+# 4. Set up config file
+cp .env.example .env          # Linux
+copy .env.example .env        # Windows
+
+# 5. Create database tables
+python manage.py makemigrations
+python manage.py migrate
+
+# 6. Create admin login
+python manage.py shell -c "from users.models import User; User.objects.create_superuser(username='admin', email='admin@admin.com', password='admin123', phone_no='9999999999') if not User.objects.filter(email='admin@admin.com').exists() else None"
+
+# 7. Start the server
+python manage.py runserver
+```
+
+Open **http://127.0.0.1:8000** — log in with `admin@admin.com` / `admin123`
 
 ---
 
-## License
-
-This project is created for academic purposes as a Final Year Project.
-# WealthWizard
+*AI-Powered Personal Finance Tracker — Final Year Project*
