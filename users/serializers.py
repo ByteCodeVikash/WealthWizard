@@ -4,29 +4,29 @@ from .models import Profile, FinancialData
 
 User = get_user_model()
 
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields =  '__all__'
+        fields = ['id', 'username', 'email', 'phone_no', 'is_premium', 'role']
+
+
 class SignupSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'password', 'phone_number']
+        fields = ['username', 'email', 'password', 'phone_no']
 
     def create(self, validated_data):
-        user = User.objects.create_user(**validated_data)
-        return user
-
-
-
+        return User.objects.create_user(**validated_data)
 
 
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = '__all__'
+
 
 class FinancialDataSerializer(serializers.ModelSerializer):
     class Meta:

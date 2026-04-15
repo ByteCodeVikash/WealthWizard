@@ -374,15 +374,13 @@ def notification_management(request):
                 return JsonResponse({'error': 'All fields are required'}, status=400)
 
             if recipient_id == 'all':
-                users = User.objects.all()
-                for user in users:
-                    Notification.objects.create(
-                        user=user,
-                        title=title,
-                        message=message,
-                        status='sent',
-                        timestamp=now()
-                    )
+                # Single broadcast notification for all users
+                Notification.objects.create(
+                    recipients='all',
+                    title=title,
+                    message=message,
+                    status='sent',
+                )
             else:
                 user = User.objects.get(id=recipient_id)
                 Notification.objects.create(
@@ -390,7 +388,6 @@ def notification_management(request):
                     title=title,
                     message=message,
                     status='sent',
-                    timestamp=now()
                 )
 
             return JsonResponse({'message': 'Notification sent successfully'})
@@ -402,8 +399,6 @@ def notification_management(request):
 
     users = User.objects.all()
     notifications = Notification.objects.all().order_by('-timestamp')
-    print(users)  # Debugging statement
-    print(notifications)  # Debugging statement
     return render(request, 'admin_dashboard/notification_management.html', {'users': users, 'notifications': notifications})
 
 @login_required

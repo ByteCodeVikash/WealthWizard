@@ -56,11 +56,15 @@ class CreateSubscriptionAPIView(APIView):
         })
 
         # Save Subscription in Database
+        from django.utils.timezone import now
+        from datetime import timedelta
         subscription = Subscription.objects.create(
             user=request.user,
             razorpay_subscription_id=razorpay_subscription['id'],
-            plan_type=plan_type,
-            status='active'
+            plan=plan_type,
+            status='active',
+            start_date=now(),
+            end_date=now() + timedelta(days=365 if plan_type == 'yearly' else 30),
         )
 
         return Response({
@@ -100,5 +104,6 @@ def send_payment_reminders():
     for payment in upcoming_payments:
         Notification.objects.create(
             user=payment.user,
-            message=f"Reminder: {payment.name} payment of ${payment.amount} is due today!"
+            title='Payment Reminder',
+            message=f"Reminder: {payment.name} payment of ₹{payment.amount} is due today!",
         )
